@@ -36,8 +36,8 @@ def main():
     for name, r in q.iterrows():
         b = bench.get(name, {})
         out.append({"Модель": name, "Seeds": int(r.n_seeds),
-                    "Accuracy, %": f"{r.acc_mean * 100:.2f} ± {r.acc_std * 100:.2f}",
-                    "Macro-F1, %": f"{r.f1_mean * 100:.2f} ± {r.f1_std * 100:.2f}",
+                    "Accuracy, %": f"{r.acc_mean * 100:.2f}" + (f" ± {r.acc_std * 100:.2f}" if r.n_seeds > 1 else ""),
+                    "Macro-F1, %": f"{r.f1_mean * 100:.2f}" + (f" ± {r.f1_std * 100:.2f}" if r.n_seeds > 1 else ""),
                     "Параметры, млн": round(b.get("params_M", float("nan")), 2),
                     "Размер, МБ": round(b.get("size_MB", float("nan")), 1),
                     "GFLOPs": round(b.get("GFLOPs", float("nan")), 2),
@@ -57,7 +57,7 @@ def main():
         ax.set_xlabel("Задержка на CPU, мс/кадр"); ax.set_ylabel("Macro-F1, %"); ax.grid(alpha=.3)
         plt.tight_layout(); plt.savefig(f"{R}/fig_f1_vs_latency.png", dpi=200); plt.close()
 
-    # устойчивость: macro-F1 при искажениях (запуск, для которого есть robustness.json)
+    # устойчивость: macro-F1 при искажениях (запуски, для которых есть robustness.json)
     rob = {}
     for name in MODEL_NAMES:
         ps = sorted(glob.glob(f"{R}/{name}_s*/robustness.json"))
@@ -66,11 +66,11 @@ def main():
     if rob:
         pd.DataFrame(rob).T.round(1).to_csv(f"{R}/table_robustness.csv", encoding="utf-8-sig")
 
-    # матрица ошибок лучшей модели (по seed 0, если есть, иначе по первому найденному запуску)
-    best = q["f1_mean"].idxmax()
-    cand = sorted(glob.glob(f"{R}/{best}_s0/metrics.json")) or sorted(glob.glob(f"{R}/{best}_s*/metrics.json"))
-    if cand:
-        p = cand[0]
+    # матрицы ошибок: для каждой модели берётся запуск с seed 2 (его же используют анализ ошибок и устойчивость)
+    for name in MODEL_NAMES:
+        p = f"{R}/{name}_s2/metrics.json"
+        if not os.path.exists(p):
+            continue
         cm = np.array(load(p)["confusion_matrix"])
         cmn = cm / cm.sum(1, keepdims=True).clip(min=1)
         fig, ax = plt.subplots(figsize=(6.5, 5.5))
@@ -80,8 +80,8 @@ def main():
         for i in range(9):
             for j in range(9):
                 ax.text(j, i, f"{cmn[i, j]:.2f}", ha="center", va="center", fontsize=6, color="white" if cmn[i, j] > .5 else "black")
-        ax.set_xlabel("Предсказано"); ax.set_ylabel("Факт"); ax.set_title(f"{best}, доля по строкам")
-        plt.tight_layout(); plt.savefig(f"{R}/fig_confusion_{best}.png", dpi=200); plt.close()
+        ax.set_xlabel("Предсказано"); ax.set_ylabel("Факт"); ax.set_title(f"{name}, seed 2, доля по строкам")
+        plt.tight_layout(); plt.savefig(f"{R}/fig_confusion_{name}.png", dpi=200); plt.close()
 
 
 if __name__ == "__main__":

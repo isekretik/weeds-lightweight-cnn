@@ -1,0 +1,16 @@
+[mobilenet_v3_large_s2] epoch 1/15 loss=0.9055 val_acc=0.7752 val_f1=0.6991
+[mobilenet_v3_large_s2] epoch 2/15 loss=0.6787 val_acc=0.8049 val_f1=0.7348
+[mobilenet_v3_large_s2] epoch 3/15 loss=0.4515 val_acc=0.8546 val_f1=0.8072
+[mobilenet_v3_large_s2] epoch 4/15 loss=0.2776 val_acc=0.9189 val_f1=0.8948
+[mobilenet_v3_large_s2] epoch 5/15 loss=0.2011 val_acc=0.9200 val_f1=0.8963
+[mobilenet_v3_large_s2] epoch 6/15 loss=0.1642 val_acc=0.9312 val_f1=0.9109
+[mobilenet_v3_large_s2] epoch 7/15 loss=0.1343 val_acc=0.9454 val_f1=0.9275
+[mobilenet_v3_large_s2] epoch 8/15 loss=0.1032 val_acc=0.9463 val_f1=0.9298
+[mobilenet_v3_large_s2] epoch 9/15 loss=0.0935 val_acc=0.9460 val_f1=0.9282
+[mobilenet_v3_large_s2] epoch 10/15 loss=0.0741 val_acc=0.9489 val_f1=0.9329
+[mobilenet_v3_large_s2] epoch 11/15 loss=0.0674 val_acc=0.9512 val_f1=0.9366
+[mobilenet_v3_large_s2] epoch 12/15 loss=0.0548 val_acc=0.9526 val_f1=0.9372
+[mobilenet_v3_large_s2] epoch 13/15 loss=0.0534 val_acc=0.9509 val_f1=0.9359
+[mobilenet_v3_large_s2] epoch 14/15 loss=0.0510 val_acc=0.9517 val_f1=0.9371
+[mobilenet_v3_large_s2] epoch 15/15 loss=0.0442 val_acc=0.9529 val_f1=0.9384
+[mobilenet_v3_large_s2] TEST acc=0.9532 macro_f1=0.9403

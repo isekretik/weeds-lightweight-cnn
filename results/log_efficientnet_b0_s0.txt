@@ -1,0 +1,16 @@
+[efficientnet_b0_s0] epoch 1/15 loss=1.2947 val_acc=0.6829 val_f1=0.5658
+[efficientnet_b0_s0] epoch 2/15 loss=0.9991 val_acc=0.7215 val_f1=0.6374
+[efficientnet_b0_s0] epoch 3/15 loss=0.6918 val_acc=0.8632 val_f1=0.8182
+[efficientnet_b0_s0] epoch 4/15 loss=0.4190 val_acc=0.8943 val_f1=0.8601
+[efficientnet_b0_s0] epoch 5/15 loss=0.3092 val_acc=0.9175 val_f1=0.8919
+[efficientnet_b0_s0] epoch 6/15 loss=0.2527 val_acc=0.9257 val_f1=0.9029
+[efficientnet_b0_s0] epoch 7/15 loss=0.2084 val_acc=0.9289 val_f1=0.9064
+[efficientnet_b0_s0] epoch 8/15 loss=0.1785 val_acc=0.9312 val_f1=0.9101
+[efficientnet_b0_s0] epoch 9/15 loss=0.1600 val_acc=0.9409 val_f1=0.9215
+[efficientnet_b0_s0] epoch 10/15 loss=0.1446 val_acc=0.9366 val_f1=0.9166
+[efficientnet_b0_s0] epoch 11/15 loss=0.1318 val_acc=0.9406 val_f1=0.9221
+[efficientnet_b0_s0] epoch 12/15 loss=0.1207 val_acc=0.9434 val_f1=0.9261
+[efficientnet_b0_s0] epoch 13/15 loss=0.1209 val_acc=0.9446 val_f1=0.9283
+[efficientnet_b0_s0] epoch 14/15 loss=0.1136 val_acc=0.9432 val_f1=0.9239
+[efficientnet_b0_s0] epoch 15/15 loss=0.1100 val_acc=0.9434 val_f1=0.9248
+[efficientnet_b0_s0] TEST acc=0.9395 macro_f1=0.9212

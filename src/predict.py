@@ -29,6 +29,7 @@ def main():
     else:
         files = [args.image]
     with torch.no_grad():
+        model(torch.zeros(1, 3, args.img_size, args.img_size, device=device))  # прогрев, чтобы время не включало инициализацию
         for path in files:
             t0 = time.perf_counter()
             x = tf(Image.open(path).convert("RGB")).unsqueeze(0).to(device)

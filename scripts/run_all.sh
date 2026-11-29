@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Полный эксперимент: 5 моделей x 3 seed + замеры + устойчивость + Grad-CAM + таблицы.
+# Полный эксперимент: лёгкие модели x 3 seed, эталон ResNet-50 x 1 seed, замеры, устойчивость, ошибки, таблицы.
 # Запускать из корня репозитория: bash scripts/run_all.sh /путь/к/DeepWeeds
+# Список лёгких моделей можно изменить: LIGHT="mobilenet_v3_large efficientnet_b0" bash scripts/run_all.sh ...
 set -e
 DATA=${1:?укажите папку с данными}
 EPOCHS=${EPOCHS:-15}
+LIGHT=${LIGHT:-"mobilenet_v3_large efficientnet_b0"}
 mkdir -p results
-python src/loader_throughput.py --data_dir "$DATA"
+python src/class_distribution.py --data_dir "$DATA"
 python src/benchmark.py
-for M in resnet50 resnet18 mobilenet_v3_small mobilenet_v3_large efficientnet_b0; do
+python src/train.py --data_dir "$DATA" --model resnet50 --seed 0 --epochs $EPOCHS
+for M in $LIGHT; do
   for S in 0 1 2; do
     python src/train.py --data_dir "$DATA" --model $M --seed $S --epochs $EPOCHS
   done

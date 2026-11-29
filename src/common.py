@@ -23,7 +23,9 @@ CLASS_NAMES = [
     "Chinee apple", "Lantana", "Parkinsonia", "Parthenium",
     "Prickly acacia", "Rubber vine", "Siam weed", "Snake weed", "Negative",
 ]
-MODEL_NAMES = ["resnet50", "resnet18", "mobilenet_v3_small", "mobilenet_v3_large", "efficientnet_b0"]
+# модели, участвующие в сравнении (таблицы и замеры), и все, которые умеет создавать build_model
+MODEL_NAMES = ["resnet50", "mobilenet_v3_large", "efficientnet_b0"]  # resnet50 - эталон, остальные - лёгкие
+ALL_MODELS = ["resnet50", "resnet18", "mobilenet_v3_small", "mobilenet_v3_large", "efficientnet_b0"]
 
 
 def set_seed(seed: int):

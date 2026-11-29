@@ -1,53 +1,36 @@
-# Сравнение лёгких свёрточных сетей для распознавания сорняков (DeepWeeds)
+# Сравнение лёгких CNN для распознавания сорняков (DeepWeeds)
 
-Практическая часть курсового проекта по дисциплине «Технология обработки больших данных ИИ»
-(направление «Анализ изображений и видео»).
-
-**Задача.** Выбрать нейросеть, которую можно поставить на агродрон или полевой робот: достаточно точную
-и достаточно лёгкую и быструю. Сравниваются ResNet-50 (базовая модель), ResNet-18, MobileNetV3-Small,
-MobileNetV3-Large и EfficientNet-B0 на наборе [DeepWeeds](https://github.com/AlexOlsen/DeepWeeds)
-(17 509 изображений, 8 видов сорняков и класс «не сорняк»).
-
-## Что считается
-- качество: accuracy и macro-F1, среднее ± разброс по 3 seed, матрица ошибок;
-- ресурсы: число параметров, размер модели, GFLOPs, задержка на кадр (CPU и GPU);
-- устойчивость: падение macro-F1 при размытии, шуме и изменении яркости;
-- объяснимость: карты Grad-CAM;
-- блок «большие данные»: распределение классов, скорость загрузки данных при разном числе процессов;
-- (необязательно) экспорт в ONNX и квантование INT8.
+Код практической части курсового проекта. Сравниваются две лёгкие модели, MobileNetV3-Large и EfficientNet-B0, с переносом обучения с ImageNet.
+ResNet-50 используется как эталон (референс, один запуск). Набор данных: DeepWeeds (17 509 изображений, 8 видов сорняков и класс «не сорняк»).
 
 ## Структура
-```
-src/        код: common, train, benchmark, robustness, gradcam, export_onnx, loader_throughput, aggregate
-scripts/    run_all.sh (весь эксперимент), make_synthetic.py (игрушечные данные для проверки кода)
-notebooks/  colab_run.ipynb - запуск на Colab/Kaggle по шагам
-data/       как получить DeepWeeds (сами изображения не коммитятся)
-results/    таблицы, графики и metrics.json запусков (веса *.pt не коммитятся)
-report/     пояснительная записка и презентация
-```
+| Файл | Что делает |
+|---|---|
+| `src/common.py` | данные, разбиение 60/20/20, модели, метрики |
+| `src/train.py` | обучение одной модели с одним seed, ранняя остановка по macro-F1 |
+| `src/class_distribution.py` | таблица распределения классов |
+| `src/benchmark.py` | параметры, размер, GFLOPs, задержка на CPU/GPU |
+| `src/robustness.py` | macro-F1 при размытии, шуме, смене яркости |
+| `src/gradcam.py` | анализ ошибок: неверно распознанные картинки с картой Grad-CAM |
+| `src/predict.py` | прототип: картинка → класс, уверенность и время обработки |
+| `src/aggregate.py` | итоговые таблицы (среднее ± разброс по seed) и графики |
+| `scripts/run_all.sh` | весь эксперимент одной командой |
+| `scripts/make_synthetic.py` | игрушечные данные только для проверки кода |
+| `notebooks/` | ноутбуки для запуска в Colab / Kaggle |
 
-## Быстрый старт
-```bash
-pip install -r requirements.txt
+## Запуск (GPU)
+1. Скачайте DeepWeeds (картинки с Zenodo, `labels.csv` из репозитория AlexOlsen/DeepWeeds) в одну папку.
+2. `pip install -r requirements.txt`
+3. Проверка на малой выборке: `python src/train.py --data_dir DATA --model mobilenet_v3_large --epochs 2 --max_train 500`
+4. Одна модель: `python src/train.py --data_dir DATA --model resnet50 --seed 0 --epochs 15`
+5. Всё сразу: `bash scripts/run_all.sh DATA` (лёгкие модели: `LIGHT="mobilenet_v3_large efficientnet_b0"`, эталон ResNet-50 обучается один раз с seed 0)
+6. Прототип: `python src/predict.py --run_dir results/mobilenet_v3_large_s2 --image photo.jpg`
 
-# 1. проверка кода на игрушечных данных (без интернета; цифры ничего не значат)
-python scripts/make_synthetic.py --out toy_data
-python src/train.py --data_dir toy_data --model mobilenet_v3_small --epochs 2 --workers 0 --no_pretrained
-
-# 2. настоящий эксперимент (нужны данные DeepWeeds и желательно GPU)
-bash scripts/run_all.sh /путь/к/DeepWeeds
-```
-Результаты появятся в `results/`: `table_main.csv`, `table_robustness.csv`, рисунки `fig_*.png`,
-`<модель>_s<seed>/metrics.json`.
-
-## Методика (кратко)
-- Разбиение train/val/test = 60/20/20, стратифицированное, фиксировано (seed 0) и одинаково для всех моделей.
-- Перенос обучения с ImageNet: последний слой заменяется на 9 выходов, основа 2 эпохи заморожена, затем дообучается.
-- AdamW, косинусное расписание, ранняя остановка по macro-F1 на val; тест используется один раз в конце.
-- Скорость: batch 1, 20 прогревочных и 100 замеров, берётся медиана.
+## Что важно для методики
+- Разбиение train/val/test фиксировано (seed 0) и одинаково для всех моделей. Отличается только seed обучения.
+- Лучшая эпоха выбирается по macro-F1 на val; тест используется один раз в конце.
+- Скорость меряется отдельно от обучения: batch 1, 20 прогревочных и 100 замеров, берётся медиана.
+- Результаты хранятся в `results/<модель>_s<seed>/` (`metrics.json`, `best.pt`), веса в репозиторий не добавляются.
 
 ## Результаты
-_Заполняется после запуска: сюда вставляется итоговая таблица `results/table_main.csv` и график `results/fig_f1_vs_latency.png`._
-
-## Лицензия
-MIT, см. `LICENSE`.
+Заполняется после завершения экспериментов (таблицы в `results/table_main.csv`).

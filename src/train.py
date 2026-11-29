@@ -1,12 +1,13 @@
 """Обучение одной модели с одним seed. Результат: results/<model>_s<seed>/ (метрики, история, веса)."""
 import argparse
 import os
+import random
 import time
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from common import (set_seed, find_samples, stratified_split, get_transforms, WeedDataset,
-                    build_model, head_parameters, predict, compute_metrics, save_json, MODEL_NAMES)
+                    build_model, head_parameters, predict, compute_metrics, save_json, ALL_MODELS)
 
 
 def focal_loss_fn(gamma=2.0, weight=None):
@@ -22,7 +23,7 @@ def focal_loss_fn(gamma=2.0, weight=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data_dir", required=True)
-    ap.add_argument("--model", required=True, choices=MODEL_NAMES)
+    ap.add_argument("--model", required=True, choices=ALL_MODELS)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=15)
     ap.add_argument("--freeze_epochs", type=int, default=2, help="эпох с замороженной основой")
@@ -46,6 +47,7 @@ def main():
     samples, classes = find_samples(args.data_dir)
     train_s, val_s, test_s = stratified_split(samples, seed=0)  # разбиение одно для всех запусков
     if args.max_train:
+        random.Random(0).shuffle(train_s)
         train_s = train_s[:args.max_train]
     kw = dict(batch_size=args.batch_size, num_workers=args.workers, pin_memory=(device == "cuda"))
     g = torch.Generator()

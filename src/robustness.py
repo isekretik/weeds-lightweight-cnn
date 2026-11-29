@@ -27,7 +27,7 @@ class Corrupt:
         return img
 
 
-CORRUPTIONS = {"clean": [0], "blur": [1, 2, 3], "noise": [0.05, 0.1, 0.2], "brightness": [0.5, 0.7, 1.4]}
+CORRUPTIONS = {"clean": [0], "blur": [2], "noise": [0.1], "brightness": [0.5, 1.5]}
 
 
 def main():

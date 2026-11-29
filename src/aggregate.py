@@ -57,19 +57,20 @@ def main():
         ax.set_xlabel("Задержка на CPU, мс/кадр"); ax.set_ylabel("Macro-F1, %"); ax.grid(alpha=.3)
         plt.tight_layout(); plt.savefig(f"{R}/fig_f1_vs_latency.png", dpi=200); plt.close()
 
-    # устойчивость: macro-F1 при искажениях (seed 0)
+    # устойчивость: macro-F1 при искажениях (запуск, для которого есть robustness.json)
     rob = {}
     for name in MODEL_NAMES:
-        p = f"{R}/{name}_s0/robustness.json"
-        if os.path.exists(p):
-            rob[name] = {k: v["macro_f1"] * 100 for k, v in load(p).items()}
+        ps = sorted(glob.glob(f"{R}/{name}_s*/robustness.json"))
+        if ps:
+            rob[name] = {k: v["macro_f1"] * 100 for k, v in load(ps[0]).items()}
     if rob:
         pd.DataFrame(rob).T.round(1).to_csv(f"{R}/table_robustness.csv", encoding="utf-8-sig")
 
-    # матрица ошибок лучшей модели (seed 0)
+    # матрица ошибок лучшей модели (по seed 0, если есть, иначе по первому найденному запуску)
     best = q["f1_mean"].idxmax()
-    p = f"{R}/{best}_s0/metrics.json"
-    if os.path.exists(p):
+    cand = sorted(glob.glob(f"{R}/{best}_s0/metrics.json")) or sorted(glob.glob(f"{R}/{best}_s*/metrics.json"))
+    if cand:
+        p = cand[0]
         cm = np.array(load(p)["confusion_matrix"])
         cmn = cm / cm.sum(1, keepdims=True).clip(min=1)
         fig, ax = plt.subplots(figsize=(6.5, 5.5))
